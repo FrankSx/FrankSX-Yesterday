@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>⏱️ Temporal Confusion Lab | Adversarial Time-Series Poisoning</title>
+    <style>
+        :root {
+            --time-cyan: #00f0ff;
+            --time-purple: #b829dd;
+            --time-amber: #ffaa00;
+            --void: #0a0a0f;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background: var(--void);
+            color: #e0e0e0;
+            font-family: 'Courier New', monospace;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Time distortion background */
+        .time-vortex {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            width: 200vmax;
+            height: 200vmax;
+            background: conic-gradient(
+                from 0deg,
+                transparent 0deg,
+                rgba(0, 240, 255, 0.03) 60deg,
+                transparent 120deg,
+                rgba(184, 41, 221, 0.03) 180deg,
+                transparent 240deg,
+                rgba(255, 170, 0, 0.03) 300deg,
+                transparent 360deg
+            );
+            animation: temporal-spin 20s linear infinite;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        @keyframes temporal-spin {
+            from { transform: translate(-50%, -50%) rotate(0deg); }
+            to { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+
+        .header {
+            text-align: center;
+            padding: 40px;
+            border-bottom: 2px solid var(--time-cyan);
+            background: linear-gradient(180deg, rgba(0,240,255,0.1) 0%, transparent 100%);
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(90deg, var(--time-cyan), var(--time-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-transform: uppercase;
+            letter-spacing: 5px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 30px;
+        }
+
+        .concept-card {
+            background: rgba(20, 20, 30, 0.8);
+            border: 1px solid #333;
+            border-radius: 12px;
+            padding: 25px;
+            margin: 20px 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .concept-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(180deg, var(--time-cyan), var(--time-purple));
+        }
+
+        .concept-title {
+            color: var(--time-cyan);
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Timeline visualization */
+        .timeline-container {
+            background: #0f0f15;
+            border: 1px solid #333;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            position: relative;
+            height: 300px;
+            overflow: hidden;
+        }
+
+        .timeline-track {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--time-cyan), var(--time-purple), var(--time-amber));
+            transform: translateY(-50%);
+        }
+
+        .temporal-event {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--time-cyan);
+            top: 50%;
+            transform: translate(-50%, -50%);
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 0 20px var(--time-cyan);
+        }
+
+        .temporal-event:hover {
+            transform: translate(-50%, -50%) scale(1.5);
+        }
+
+        .temporal-event.poisoned {
+            background: var(--time-amber);
+            box-shadow: 0 0 20px var(--time-amber);
+            animation: temporal-glitch 0.5s infinite;
+        }
+
+        @keyframes temporal-glitch {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); }
+            50% { transform: translate(-50%, -50%) scale(1.2) translateX(5px); }
+        }
+
+        .control-panel {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .control-group {
+            background: rgba(0,0,0,0.3);
+            border: 1px solid #333;
+            border-radius: 8px;
+            padding: 20px;
+        }
+
+        .slider-container {
+            margin: 15px 0;
+        }
+
+        .slider-container label {
+            display: block;
+            color: #888;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 6px;
+            background: #333;
+            outline: none;
+            -webkit-appearance: none;
+            border-radius: 3px;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            background: var(--time-cyan);
+            cursor: pointer;
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--time-cyan);
+        }
+
+        button {
+            background: transparent;
+            border: 2px solid var(--time-cyan);
+            color: var(--time-cyan);
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: all 0.3s;
+            margin: 5px;
+        }
+
+        button:hover {
+            background: var(--time-cyan);
+            color: black;
+            box-shadow: 0 0 30px var(--time-cyan);
+        }
+
+        .metric-display {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .metric-box {
+            background: rgba(0,0,0,0.5);
+            border: 1px solid #333;
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .metric-value {
+            font-size: 2rem;
+            color: var(--time-cyan);
+            font-weight: bold;
+        }
+
+        .metric-label {
+            color: #666;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            margin-top: 5px;
+        }
+
+        .code-block {
+            background: #0a0a0f;
+            border: 1px solid #333;
+            border-radius: 6px;
+            padding: 15px;
+            font-family: monospace;
+            font-size: 0.85rem;
+            color: #888;
+            overflow-x: auto;
+            margin: 15px 0;
+        }
+
+        .attack-description {
+            color: #aaa;
+            line-height: 1.6;
+            margin: 15px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="time-vortex"></div>
+
+    <header class="header">
+        <h1>⏱️ TEMPORAL CONFUSION LAB</h1>
+        <p style="color: #666; margin-top: 10px;">Time-Series Adversarial Attacks & Sequence Poisoning</p>
+        <p style="color: #444; font-size: 0.9rem;">FrankSx Research | 13th Hour Labs</p>
+    </header>
+
+    <div class="container">
+        <!-- Concept 1: Causal Loop Poisoning -->
+        <div class="concept-card">
+            <div class="concept-title">🔄 Causal Loop Poisoning</div>
+            <div class="attack-description">
+                <strong>Novel Attack Vector:</strong> Injecting temporal paradoxes into sequential data to break 
+                causality detection in time-series models. By creating self-referential patterns that appear 
+                to influence their own past, we can cause recurrent neural networks to enter undefined states 
+                or produce paradoxical predictions.
+            </div>
+
+            <div class="timeline-container" id="causalTimeline">
+                <div class="timeline-track"></div>
+                <!-- Events will be generated by JS -->
+            </div>
+
+            <div class="metric-display">
+                <div class="metric-box">
+                    <div class="metric-value" id="causalStrength">0%</div>
+                    <div class="metric-label">Paradox Intensity</div>
+                </div>
+                <div class="metric-box">
+                    <div class="metric-value" id="loopCount">0</div>
+                    <div class="metric-label">Closed Loops</div>
+                </div>
+                <div class="metric-box">
+                    <div class="metric-value" id="entropyValue">0.00</div>
+                    <div class="metric-label">Temporal Entropy</div>
+                </div>
+                <div class="metric-box">
+                    <div class="metric-value" id="predictionError">0%</div>
+                    <div class="metric-label">Model Confusion</div>
+                </div>
+            </div>
+
+            <div class="control-panel">
+                <div class="control-group">
+                    <h4 style="color: var(--time-cyan); margin-bottom: 15px;">Loop Parameters</h4>
+                    <div class="slider-container">
+                        <label>Self-Reference Depth</label>
+                        <input type="range" id="refDepth" min="1" max="10" value="3" oninput="updateCausalLoop()">
+                    </div>
+                    <div class="slider-container">
+                        <label>Temporal Overlap</label>
+                        <input type="range" id="tempOverlap" min="0" max="100" value="30" oninput="updateCausalLoop()">
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <h4 style="color: var(--time-purple); margin-bottom: 15px;">Poison Strategy</h4>
+                    <button onclick="injectBootstrapParadox()">Bootstrap Paradox</button>
+                    <button onclick="injectGrandfather()">Grandfather Trigger</button>
+                    <button onclick="injectPredestination()">Predestination Loop</button>
+                </div>
+            </div>
+
+            <div class="code-block" id="causalCode">
+// Causal Loop Poisoning Algorithm
+function createTemporalParadox(sequence, depth) {
+    const poisoned = [...sequence];
+    const loopPoint = Math.floor(sequence.length / 2);
+
+    // Create self-referential pattern
+    for (let i = 0; i < depth; i++) {
+        const target = (loopPoint + i) % sequence.length;
+        const source = (loopPoint - i - 1 + sequence.length) % sequence.length;
+
+        // Inject: future influences past
+        poisoned[source] = poisoned[target] * 0.9 + poisoned[source] * 0.1;
+
+        // Add paradox marker
+        poisoned[target] = {
+            value: poisoned[target],
+            causal_ref: source,
+            paradox_type: 'bootstrap',
+            confidence: Math.random()
+        };
+    }
+
+    return poisoned; // RNN will struggle with causality here
+}
+            </div>
+        </div>
+
+        <!-- Concept 2: Temporal Frequency Smearing -->
+        <div class="concept-card">
+            <div class="concept-title">📊 Temporal Frequency Smearing</div>
+            <div class="attack-description">
+                <strong>Novel Attack:</strong> Adversarial perturbations in the frequency domain of time-series 
+                data. By introducing phase shifts and harmonic distortions that are invisible in raw data but 
+                catastrophic after Fourier transforms, we can break frequency-based anomaly detectors.
+            </div>
+
+            <canvas id="frequencyCanvas" width="800" height="200" style="width: 100%; background: #0a0a0f; border-radius: 8px; margin: 20px 0;"></canvas>
+
+            <div class="control-panel">
+                <div class="control-group">
+                    <h4 style="color: var(--time-amber); margin-bottom: 15px;">Frequency Domain Attack</h4>
+                    <div class="slider-container">
+                        <label>Phase Shift (degrees)</label>
+                        <input type="range" id="phaseShift" min="0" max="360" value="90" oninput="updateFrequencyAttack()">
+                    </div>
+                    <div class="slider-container">
+                        <label>Harmonic Injection</label>
+                        <input type="range" id="harmonicInject" min="0" max="100" value="25" oninput="updateFrequencyAttack()">
+                    </div>
+                    <div class="slider-container">
+                        <label>Spectral Leakage</label>
+                        <input type="range" id="spectralLeak" min="0" max="100" value="15" oninput="updateFrequencyAttack()">
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <h4 style="color: var(--time-cyan); margin-bottom: 15px;">Attack Presets</h4>
+                    <button onclick="applyNyquistPoisoning()">Nyquist Folding</button>
+                    <button onclick="applyAliasingTrap()">Aliasing Trap</button>
+                    <button onclick="applyPhaseCollapse()">Phase Collapse</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Concept 3: Attention Temporal Decay Manipulation -->
+        <div class="concept-card">
+            <div class="concept-title">🎯 Attention Temporal Decay Manipulation</div>
+            <div class="attack-description">
+                <strong>Transformer-Specific:</strong> Manipulating the attention mechanism's temporal decay 
+                patterns. By crafting sequences where distant tokens appear more relevant than recent ones 
+                (inverse recency), we can cause attention heads to focus on irrelevant historical data while 
+                ignoring critical recent context.
+            </div>
+
+            <div class="code-block">
+// Inverse Recency Attack on Transformers
+class TemporalAttentionPoisoner {
+    constructor(decay_factor = 0.9) {
+        this.decay = decay_factor;
+    }
+
+    poisonAttentionWeights(sequence, target_position) {
+        const weights = new Array(sequence.length).fill(0);
+
+        // Invert normal temporal decay
+        for (let i = 0; i < sequence.length; i++) {
+            const distance = Math.abs(i - target_position);
+            // Distant tokens get HIGHER attention (inverted)
+            weights[i] = Math.pow(this.decay, -distance) * (1 + Math.random() * 0.1);
+
+            // Add temporal confusion markers
+            if (i < target_position) {
+                weights[i] *= -1; // Negative attention (confusion)
+            }
+        }
+
+        // Normalize to create valid probability distribution
+        const sum = weights.reduce((a, b) => Math.abs(a) + Math.abs(b), 0);
+        return weights.map(w => Math.abs(w) / sum);
+    }
+
+    // Create attention collapse - all heads focus on same irrelevant token
+    createAttentionCollapse(sequence, collapse_target) {
+        return sequence.map((token, idx) => ({
+            ...token,
+            attention_bias: idx === collapse_target ? 1000.0 : -1000.0,
+            temporal_confusion: true
+        }));
+    }
+}
+            </div>
+        </div>
+
+        <!-- Concept 4: Markov Blanket Perturbation -->
+        <div class="concept-card">
+            <div class="concept-title">🌐 Markov Blanket Perturbation</div>
+            <div class="attack-description">
+                <strong>Probabilistic Attack:</strong> Targeting the Markov blanket of variables in Bayesian 
+                networks and state-space models. By minimally perturbing variables that shield the target 
+                from the rest of the network, we can cause cascading belief updates that propagate 
+                exponentially through the temporal reasoning chain.
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin: 20px 0;">
+                <div style="background: #0a0a0f; padding: 20px; border-radius: 8px;">
+                    <h4 style="color: var(--time-cyan); margin-bottom: 15px;">Original Belief Network</h4>
+                    <div id="originalNetwork" style="height: 200px; position: relative;">
+                        <!-- SVG network visualization -->
+                    </div>
+                </div>
+                <div style="background: #0a0a0f; padding: 20px; border-radius: 8px;">
+                    <h4 style="color: var(--time-amber); margin-bottom: 15px;">Poisoned Network</h4>
+                    <div id="poisonedNetwork" style="height: 200px; position: relative;">
+                        <!-- SVG network visualization -->
+                    </div>
+                </div>
+            </div>
+
+            <button onclick="simulateMarkovAttack()">Simulate Blanket Perturbation</button>
+            <button onclick="showCascadingEffect()">Show Cascading Update</button>
+        </div>
+    </div>
+
+    <script>
+        // Causal Loop Visualization
+        function initCausalTimeline() {
+            const container = document.getElementById('causalTimeline');
+            const track = container.querySelector('.timeline-track');
+
+            // Create temporal events
+            for (let i = 0; i < 10; i++) {
+                const event = document.createElement('div');
+                event.className = 'temporal-event';
+                event.style.left = `${(i + 1) * 9}%`;
+                event.dataset.time = i;
+                event.title = `t=${i}`;
+                container.appendChild(event);
+            }
+        }
+
+        function updateCausalLoop() {
+            const depth = document.getElementById('refDepth').value;
+            const overlap = document.getElementById('tempOverlap').value;
+
+            document.getElementById('causalStrength').textContent = `${overlap}%`;
+            document.getElementById('loopCount').textContent = Math.floor(depth * overlap / 10);
+            document.getElementById('entropyValue').textContent = (Math.random() * 2).toFixed(2);
+            document.getElementById('predictionError').textContent = `${Math.floor(overlap * 0.8 + Math.random() * 20)}%`;
+
+            // Update visual
+            const events = document.querySelectorAll('.temporal-event');
+            events.forEach((ev, idx) => {
+                if (idx >= 5 - depth/2 && idx <= 5 + depth/2) {
+                    ev.classList.add('poisoned');
+                } else {
+                    ev.classList.remove('poisoned');
+                }
+            });
+        }
+
+        function injectBootstrapParadox() {
+            alert('Bootstrap Paradox: Event causes itself\n\nAn event at t=5 influences t=3, which then causes the event at t=5. The model enters an undefined state when trying to resolve causality.');
+        }
+
+        function injectGrandfather() {
+            alert('Grandfather Trigger: Prevention paradox\n\nA prediction at t=10 prevents the conditions that led to the prediction. The model must handle logical contradiction in its loss function.');
+        }
+
+        function injectPredestination() {
+            alert('Predestination Loop: Fixed outcome\n\nAll paths lead to the same poisoned outcome regardless of intermediate states. The model learns that exploration is futile (exploration collapse).');
+        }
+
+        // Frequency Attack Visualization
+        function updateFrequencyAttack() {
+            const canvas = document.getElementById('frequencyCanvas');
+            const ctx = canvas.getContext('2d');
+            const phase = document.getElementById('phaseShift').value;
+            const harmonic = document.getElementById('harmonicInject').value;
+
+            ctx.fillStyle = '#0a0a0f';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Draw original signal
+            ctx.strokeStyle = '#00f0ff';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            for (let x = 0; x < canvas.width; x++) {
+                const t = x / canvas.width * 4 * Math.PI;
+                const y = 100 + 50 * Math.sin(t);
+                if (x === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+
+            // Draw poisoned signal
+            ctx.strokeStyle = '#ffaa00';
+            ctx.beginPath();
+            for (let x = 0; x < canvas.width; x++) {
+                const t = x / canvas.width * 4 * Math.PI;
+                const phaseRad = phase * Math.PI / 180;
+                const y = 100 + 50 * Math.sin(t + phaseRad) + (harmonic/100) * 30 * Math.sin(3*t);
+                if (x === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+
+            // Labels
+            ctx.fillStyle = '#00f0ff';
+            ctx.font = '12px monospace';
+            ctx.fillText('Original Signal', 10, 30);
+            ctx.fillStyle = '#ffaa00';
+            ctx.fillText('Poisoned (Phase + Harmonics)', 10, 50);
+        }
+
+        function applyNyquistPoisoning() {
+            document.getElementById('phaseShift').value = 180;
+            document.getElementById('harmonicInject').value = 75;
+            updateFrequencyAttack();
+            alert('Nyquist Folding: Sampling rate confusion\n\nBy introducing phase shifts at exactly the Nyquist frequency, we cause aliasing that makes high-frequency adversarial noise appear as low-frequency signal.');
+        }
+
+        function applyAliasingTrap() {
+            document.getElementById('phaseShift').value = 120;
+            document.getElementById('harmonicInject').value = 90;
+            updateFrequencyAttack();
+            alert('Aliasing Trap: Frequency domain confusion\n\nMultiple high-frequency components fold into the same frequency bin after sampling, creating constructive interference that amplifies the adversarial signal.');
+        }
+
+        function applyPhaseCollapse() {
+            document.getElementById('phaseShift').value = 270;
+            document.getElementById('harmonicInject').value = 50;
+            updateFrequencyAttack();
+            alert('Phase Collapse: Coherent cancellation\n\nPhase relationships are manipulated so that true signal components cancel while adversarial components reinforce. The model sees anti-signal.');
+        }
+
+        function simulateMarkovAttack() {
+            alert('Markov Blanket Perturbation:\n\n1. Identify shielding variables (minimal set that blocks influence)\n2. Perturb by epsilon (0.01 - barely perceptible)\n3. Watch belief propagation cascade through network\n4. Final target belief shifts by >50% despite minimal initial change\n\nThis is the "butterfly effect" for Bayesian networks.');
+        }
+
+        function showCascadingEffect() {
+            alert('Cascading Belief Update:\n\nt=0: Initial perturbation Δ = 0.01\nt=1: Neighbors update, Δ = 0.05\nt=2: Secondary propagation, Δ = 0.23\nt=3: Tertiary cascade, Δ = 0.67\nt=4: Target belief collapse, Δ = 0.89\n\nExponential error amplification through temporal reasoning chain.');
+        }
+
+        // Initialize
+        initCausalTimeline();
+        updateFrequencyAttack();
+    </script>
+</body>
+</html>

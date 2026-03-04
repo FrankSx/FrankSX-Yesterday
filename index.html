@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔬 Novel Adversarial ML Research | 13th Hour Future Labs</title>
+    <style>
+        :root {
+            --future-cyan: #00f0ff;
+            --future-magenta: #ff00aa;
+            --future-lime: #ccff00;
+            --future-orange: #ff6600;
+            --void: #050508;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background: var(--void);
+            color: #f0f0f0;
+            font-family: 'Courier New', monospace;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Animated grid background */
+        .grid-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 200%;
+            height: 200%;
+            background-image: 
+                linear-gradient(rgba(0,240,255,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0,240,255,0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: grid-move 30s linear infinite;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        @keyframes grid-move {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(-50px, -50px); }
+        }
+
+        .header {
+            text-align: center;
+            padding: 60px 20px;
+            background: linear-gradient(180deg, rgba(0,240,255,0.1) 0%, transparent 100%);
+            border-bottom: 2px solid var(--future-cyan);
+            position: relative;
+        }
+
+        .header::before {
+            content: 'FUTURE';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 15vw;
+            font-weight: bold;
+            color: rgba(0,240,255,0.03);
+            pointer-events: none;
+            letter-spacing: 50px;
+        }
+
+        .header h1 {
+            font-size: 2.8rem;
+            background: linear-gradient(90deg, var(--future-cyan), var(--future-magenta), var(--future-lime));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-transform: uppercase;
+            letter-spacing: 8px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-top: 15px;
+            font-size: 1.2rem;
+            letter-spacing: 3px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        .intro-section {
+            background: rgba(10, 10, 20, 0.8);
+            border: 1px solid #333;
+            border-radius: 12px;
+            padding: 40px;
+            margin: 40px 0;
+            text-align: center;
+        }
+
+        .intro-text {
+            font-size: 1.2rem;
+            color: #aaa;
+            line-height: 1.8;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .highlight {
+            color: var(--future-cyan);
+            font-weight: bold;
+        }
+
+        .research-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 30px;
+            margin: 50px 0;
+        }
+
+        .research-card {
+            background: rgba(20, 20, 30, 0.9);
+            border: 1px solid #333;
+            border-radius: 12px;
+            padding: 30px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s;
+            text-decoration: none;
+            color: inherit;
+            display: block;
+        }
+
+        .research-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--future-cyan), var(--future-magenta));
+            transform: scaleX(0);
+            transition: transform 0.4s;
+        }
+
+        .research-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .research-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 30px 60px rgba(0,0,0,0.5);
+            border-color: var(--future-cyan);
+        }
+
+        .card-number {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 4rem;
+            font-weight: bold;
+            color: rgba(0,240,255,0.1);
+            line-height: 1;
+        }
+
+        .card-icon {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            display: block;
+        }
+
+        .card-title {
+            font-size: 1.4rem;
+            color: var(--future-cyan);
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .card-desc {
+            color: #888;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .card-meta {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .tag {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .tag-theoretical { background: rgba(0,240,255,0.2); color: var(--future-cyan); border: 1px solid var(--future-cyan); }
+        .tag-emerging { background: rgba(255,0,170,0.2); color: var(--future-magenta); border: 1px solid var(--future-magenta); }
+        .tag-experimental { background: rgba(204,255,0,0.2); color: var(--future-lime); border: 1px solid var(--future-lime); }
+        .tag-transformer { background: rgba(255,102,0,0.2); color: var(--future-orange); border: 1px solid var(--future-orange); }
+
+        .roadmap-section {
+            background: rgba(10, 10, 20, 0.8);
+            border: 1px solid #333;
+            border-radius: 12px;
+            padding: 40px;
+            margin: 50px 0;
+        }
+
+        .roadmap-title {
+            font-size: 1.8rem;
+            color: var(--future-lime);
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .timeline {
+            position: relative;
+            padding-left: 40px;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 10px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: linear-gradient(180deg, var(--future-cyan), var(--future-magenta), var(--future-lime));
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 40px;
+            padding: 20px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 8px;
+            border-left: 3px solid var(--future-cyan);
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -36px;
+            top: 25px;
+            width: 12px;
+            height: 12px;
+            background: var(--future-cyan);
+            border-radius: 50%;
+            box-shadow: 0 0 20px var(--future-cyan);
+        }
+
+        .timeline-date {
+            color: var(--future-cyan);
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .timeline-content {
+            color: #aaa;
+            line-height: 1.6;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 60px 20px;
+            border-top: 1px solid #333;
+            margin-top: 60px;
+        }
+
+        .footer-quote {
+            font-size: 1.3rem;
+            color: #444;
+            font-style: italic;
+            max-width: 800px;
+            margin: 0 auto 30px;
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 20px;
+        }
+
+        .footer-links a {
+            color: #666;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .footer-links a:hover {
+            color: var(--future-cyan);
+        }
+
+        .status-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(0,240,255,0.1);
+            padding: 10px 20px;
+            border-radius: 30px;
+            margin-top: 20px;
+        }
+
+        .pulse-dot {
+            width: 10px;
+            height: 10px;
+            background: var(--future-cyan);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.2); }
+        }
+    </style>
+</head>
+<body>
+    <div class="grid-bg"></div>
+
+    <header class="header">
+        <h1>🔬 NOVEL ADVERSARIAL ML RESEARCH</h1>
+        <p class="subtitle">Future Attack Vectors & Next-Generation Defenses</p>
+        <p style="color: #333; font-size: 0.9rem; margin-top: 10px;">FrankSx | 13th Hour Future Labs</p>
+    </header>
+
+    <div class="container">
+        <div class="intro-section">
+            <p class="intro-text">
+                Welcome to the <span class="highlight">frontier of adversarial machine learning</span>. 
+                This repository contains cutting-edge research into attack vectors that don't yet exist in 
+                standard literature. From <span class="highlight">temporal paradox injection</span> to 
+                <span class="highlight">quantum noise exploitation</span>, these techniques probe the 
+                theoretical limits of ML robustness.
+            </p>
+            <div class="status-indicator">
+                <div class="pulse-dot"></div>
+                <span style="color: var(--future-cyan);">8 ACTIVE RESEARCH PROJECTS</span>
+            </div>
+        </div>
+
+        <div class="research-grid">
+            <a href="temporal_confusion/temporal_confusion_lab.html" class="research-card">
+                <div class="card-number">01</div>
+                <span class="card-icon">⏱️</span>
+                <div class="card-title">Temporal Confusion Attacks</div>
+                <div class="card-desc">
+                    Exploiting causality detection in time-series models through bootstrap paradoxes, 
+                    temporal frequency smearing, and Markov blanket perturbation. Breaks sequential 
+                    reasoning by introducing self-referential patterns.
+                </div>
+                <div class="card-meta">
+                    <span class="tag tag-theoretical">Theoretical</span>
+                    <span class="tag tag-emerging">Emerging</span>
+                </div>
+            </a>
+
+            <a href="quantum_noise_injection/quantum_noise_lab.html" class="research-card">
+                <div class="card-number">02</div>
+                <span class="card-icon">⚛️</span>
+                <div class="card-title">Quantum Noise Injection</div>
+                <div class="card-desc">
+                    Sub-Heisenberg adversarial perturbations exploiting the quantum-classical interface. 
+                    Superposition poisoning, entanglement attacks, and uncertainty principle exploitation 
+                    for next-gen quantum ML systems.
+                </div>
+                <div class="card-meta">
+                    <span class="tag tag-theoretical">Theoretical</span>
+                    <span class="tag tag-experimental">Experimental</span>
+                </div>
+            </a>
+
+            <a href="multimodal_sensory_conflict/multimodal_conflict_lab.html" class="research-card">
+                <div class="card-number">03</div>
+                <span class="card-icon">🎭</span>
+                <div class="card-title">Multimodal Sensory Conflict</div>
+                <div class="card-desc">
+                    Cross-modal adversarial attacks exploiting McGurk effects, synesthetic confusion, 
+                    and temporal binding window manipulation. Breaks multimodal fusion through 
+                    deliberate sensory dominance inversion.
+                </div>
+                <div class="card-meta">
+                    <span class="tag tag-emerging">Emerging</span>
+                    <span class="tag tag-experimental">Experimental</span>
+                </div>
+            </a>
+
+            <a href="attention_mechanism_attacks/attention_attack_lab.html" class="research-card">
+                <div class="card-number">04</div>
+                <span class="card-icon">🎯</span>
+                <div class="card-title">Attention Mechanism Attacks</div>
+                <div class="card-desc">
+                    Transformer-specific vectors: attention head collapse, sink poisoning, context window 
+                    fragmentation, and KV cache pollution. Targets the self-attention mechanism to 
+                    reduce effective model capacity or cause cascading hallucinations.
+                </div>
+                <div class="card-meta">
+                    <span class="tag tag-transformer">Transformer</span>
+                    <span class="tag tag-emerging">Emerging</span>
+                </div>
+            </a>
+
+            <div class="research-card" style="cursor: default;">
+                <div class="card-number">05</div>
+                <span class="card-icon">🧬</span>
+                <div class="card-title">Emergent Behavior Triggers</div>
+                <div class="card-desc">
+                    [IN DEVELOPMENT] Identifying and exploiting phase transitions in model behavior. 
+                    Finding critical points where small input changes trigger qualitatively different 
+                    emergent behaviors. Capability elicitation attacks.
+                </div>
+                <div class="card-meta">
+                    <span class="tag tag-theoretical">Theoretical</span>
+                    <span class="tag tag-experimental">Experimental</span>
+                </div>
+            </div>
+
+            <div class="research-card" style="cursor: default;">
+                <div class="card-number">06</div>
+                <span class="card-icon">🕵️</span>
+                <div class="card-title">Adversarial Steganography</div>
+                <div class="card-desc">
+                    [IN DEVELOPMENT] Hiding adversarial payloads in seemingly benign data through 
+                    information-theoretic steganography. Exploits redundancy in neural representations 
+                    to embed triggers invisible to standard detection.
+                </div>
+                <div class="card-meta">
+                    <span class="tag tag-experimental">Experimental</span>
+                </div>
+            </div>
+
+            <div class="research-card" style="cursor: default;">
+                <div class="card-number">07</div>
+                <span class="card-icon">🧠</span>
+                <div class="card-title">Cognitive Load Exploits</div>
+                <div class="card-desc">
+                    [CONCEPTUAL] Attacks targeting working memory limitations of transformer architectures. 
+                    Overloading context windows with irrelevant but attention-grabbing tokens to push 
+                    critical information out of effective memory.
+                </div>
+                <div class="card-meta">
+                    <span class="tag tag-theoretical">Conceptual</span>
+                </div>
+            </div>
+
+            <div class="research-card" style="cursor: default;">
+                <div class="card-number">08</div>
+                <span class="card-icon">📜</span>
+                <div class="card-title">Context Window Poisoning</div>
+                <div class="card-desc">
+                    [CONCEPTUAL] Long-range dependency attacks on large context windows. Position-based 
+                    bias exploitation and recall degradation through strategic token placement in 
+                    100K+ token contexts.
+                </div>
+                <div class="card-meta">
+                    <span class="tag tag-transformer">Transformer</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="roadmap-section">
+            <h2 class="roadmap-title">🗺️ RESEARCH ROADMAP</h2>
+
+            <div class="timeline">
+                <div class="timeline-item">
+                    <div class="timeline-date">Q1 2026 - COMPLETE</div>
+                    <div class="timeline-content">
+                        <strong>Foundation Phase:</strong> Temporal confusion attacks, quantum noise injection 
+                        (simulated), multimodal conflict generation, and attention mechanism vulnerabilities. 
+                        Interactive demonstration labs with real-time visualization.
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-date">Q2 2026 - IN PROGRESS</div>
+                    <div class="timeline-content">
+                        <strong>Expansion Phase:</strong> Emergent behavior triggers in large models, 
+                        adversarial steganography techniques, and cognitive load measurement tools. 
+                        Integration with actual transformer implementations for validation.
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-date">Q3 2026 - PLANNED</div>
+                    <div class="timeline-content">
+                        <strong>Validation Phase:</strong> Large-scale testing against production models, 
+                        defense mechanism development, and responsible disclosure of critical vulnerabilities. 
+                        Publication of research findings.
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-date">Q4 2026 - PLANNED</div>
+                    <div class="timeline-content">
+                        <strong>Defense Phase:</strong> Comprehensive defense toolkit, automated detection 
+                        systems, and industry partnerships for vulnerability mitigation. Open-source 
+                        release of defensive frameworks.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <p class="footer-quote">
+            "The attacks of tomorrow are being conceived in the research labs of today. 
+            We map the unknown so it can be secured."
+        </p>
+        <div class="footer-links">
+            <a href="mailto:fixes.it.frank@googlesmail.com">Contact</a>
+            <a href="https://frankhacks.blogspot.com">Research Blog</a>
+            <a href="../glitch_defense_suite/index.html">Defense Suite</a>
+            <a href="#" onclick="alert('MIT License - Research Use'); return false;">License</a>
+        </div>
+        <p style="color: #333; font-size: 0.9rem;">
+            13th Hour Future Labs | Mapping the Attack Surface of Tomorrow
+        </p>
+    </footer>
+</body>
+</html>
